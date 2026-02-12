@@ -20,9 +20,34 @@ The project follows a standard layered clean architecture:
 - **internal/services**: Business logic layer. Handles unique code generation and checking.
 - **internal/repository**: Data access layer. Executes SQL queries.
 
-## Database Schema
+## Database Design
 
-The application uses a simple `urls` table:
+### Entity-Relationship (ER) Diagram
+
+```mermaid
+erDiagram
+    URLS {
+        int id PK "Primary Key, SERIAL"
+        text original_url "The original long URL"
+        varchar short_code UK "Unique shortened code"
+        timestamp created_at "Creation timestamp"
+    }
+```
+
+### Relational Model
+
+The database consists of a single relation (table) designed for efficiency and lookup speed.
+
+**Relation: `urls`**
+
+| Attribute | Type | Constraints | Description |
+| :--- | :--- | :--- | :--- |
+| **id** | `INTEGER` | `PRIMARY KEY`, `SERIAL` | Unique identifier for each record. Auto-incremented. |
+| **original_url** | `TEXT` | `NOT NULL` | The actual long URL that needs to be shortened. |
+| **short_code** | `VARCHAR(10)` | `NOT NULL`, `UNIQUE`, `INDEXED` | The 6-character random code generated for the URL. Indexed for fast lookup. |
+| **created_at** | `TIMESTAMP` | `DEFAULT CURRENT_TIMESTAMP` | The date and time when the short URL was created. |
+
+### SQL Schema
 
 ```sql
 CREATE TABLE urls (
@@ -31,9 +56,9 @@ CREATE TABLE urls (
     short_code VARCHAR(10) NOT NULL UNIQUE,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
-```
 
-- `short_code` is indexed for fast lookups during redirection.
+CREATE INDEX idx_short_code ON urls(short_code);
+```
 
 ## Prerequisites
 
